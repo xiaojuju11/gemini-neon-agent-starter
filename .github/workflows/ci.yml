@@ -1,0 +1,21 @@
+name: CI Deterministic Gates
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Install dependencies
+        run: uv sync --extra dev
+      - name: Lint and format check
+        run: uv run ruff check .
+      - name: Run unit & integration tests
+        run: uv run pytest -v
+      - name: Run agent evals & release gate
+        run: uv run python -m evals.runner
